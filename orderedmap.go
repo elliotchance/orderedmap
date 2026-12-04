@@ -94,6 +94,20 @@ func (m *OrderedMap) Delete(key interface{}) (didDelete bool) {
 	return ok
 }
 
+// Clear removes all elements so the map can be reused.
+func (m *OrderedMap) Clear() {
+	size := m.Len()
+	for key, element := range m.kv {
+		element.next, element.prev = nil, nil
+		delete(m.kv, key)
+	}
+	if len(m.kv) != 0 {
+		// Keys containing NaN cannot be removed with delete.
+		m.kv = make(map[interface{}]*Element, size)
+	}
+	m.ll = list{}
+}
+
 // Front will return the element that is the first (oldest Set element). If
 // there are no elements this will return nil.
 func (m *OrderedMap) Front() *Element {
