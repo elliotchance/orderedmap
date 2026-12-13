@@ -2,6 +2,7 @@ package orderedmap_test
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 	"testing"
 
@@ -228,6 +229,34 @@ func TestKeys(t *testing.T) {
 			4*res1.NsPerOp(), res4.NsPerOp(),
 			float64(res4.NsPerOp()))
 	})
+}
+
+func TestClear(t *testing.T) {
+	m := orderedmap.NewOrderedMapWithCapacity(8)
+	m.Set(1.0, "one")
+	m.Set(2.0, "two")
+	oldFront, oldBack := m.Front(), m.Back()
+
+	m.Clear()
+	assert.Zero(t, m.Len())
+	assert.False(t, m.Has(1.0))
+	assert.Nil(t, m.Front())
+	assert.Nil(t, m.Back())
+	assert.Nil(t, oldFront.Next())
+	assert.Nil(t, oldBack.Prev())
+
+	m.Clear()
+	assert.True(t, m.Set(2.0, "two"))
+	assert.True(t, m.Set(1.0, "one again"))
+	assert.Equal(t, 2.0, m.Front().Key)
+	assert.Equal(t, m.Back(), m.Front().Next())
+	assert.Equal(t, 1.0, m.Back().Key)
+
+	// A NaN key cannot be removed with an ordinary delete.
+	m.Set(math.NaN(), "NaN")
+	m.Clear()
+	assert.Zero(t, m.Len())
+	assert.Nil(t, m.Front())
 }
 
 func TestDelete(t *testing.T) {
