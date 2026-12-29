@@ -1,5 +1,7 @@
 package orderedmap
 
+// The zero value is an empty map ready to use. An OrderedMap must not be
+// copied after first use; use Copy instead.
 type OrderedMap struct {
 	kv map[interface{}]*Element
 	ll list
@@ -34,6 +36,10 @@ func (m *OrderedMap) Get(key interface{}) (interface{}, bool) {
 // will be returned. The returned value will be false if the value was replaced
 // (even if the value was the same).
 func (m *OrderedMap) Set(key, value interface{}) bool {
+	if m.kv == nil {
+		// Allow the zero value to be used without a constructor.
+		m.kv = make(map[interface{}]*Element)
+	}
 	_, alreadyExist := m.kv[key]
 	if alreadyExist {
 		m.kv[key].Value = value
