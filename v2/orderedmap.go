@@ -42,6 +42,10 @@ func (m *OrderedMap[K, V]) Get(key K) (value V, ok bool) {
 // will be returned. The returned value will be false if the value was replaced
 // (even if the value was the same).
 func (m *OrderedMap[K, V]) Set(key K, value V) bool {
+	if m.kv == nil {
+		// Allow the zero value to be used without a constructor.
+		m.kv = make(map[K]*Element[K, V])
+	}
 	_, alreadyExist := m.kv[key]
 	if alreadyExist {
 		m.kv[key].Value = value
