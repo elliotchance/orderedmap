@@ -1,5 +1,7 @@
 package orderedmap
 
+// The zero value is an empty map ready to use. An OrderedMap must not be
+// copied after first use; use Copy instead.
 type OrderedMap struct {
 	kv map[interface{}]*Element
 	ll list

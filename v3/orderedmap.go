@@ -2,6 +2,8 @@ package orderedmap
 
 import "iter"
 
+// The zero value is an empty map ready to use. An OrderedMap must not be
+// copied after first use; use Copy instead.
 type OrderedMap[K comparable, V any] struct {
 	kv map[K]*Element[K, V]
 	ll list[K, V]

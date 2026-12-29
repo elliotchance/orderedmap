@@ -1439,3 +1439,14 @@ func BenchmarkAll(b *testing.B) {
 	b.Run("BenchmarkBigOrderedMapString_Has", BenchmarkBigOrderedMapString_Has)
 	b.Run("BenchmarkBigOrderedMapString_Swap", BenchmarkBigOrderedMapString_Swap)
 }
+
+func TestZeroValueOrderedMapIsUsable(t *testing.T) {
+	var m orderedmap.OrderedMap[string, int]
+	assert.True(t, m.Set("a", 1))
+	assert.True(t, m.Set("b", 2))
+	assert.False(t, m.Set("a", 3))
+	assert.Equal(t, 2, m.Len())
+	v, ok := m.Get("a")
+	assert.True(t, ok)
+	assert.Equal(t, 3, v)
+}
